@@ -1,0 +1,7 @@
+{
+  "name": "Tela",
+  "short_name": "Tela",
+  "description": "Markdown team wiki with live editing and a built-in MCP server for agents",
+  "category": "Other",
+  "image": "https://raw.githubusercontent.com/two-workspaces/tela/main/icon.svg"
+}

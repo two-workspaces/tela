@@ -1,0 +1,23 @@
+# Shown instead of Tela while a setting needs fixing or Postgres isn't reachable yet:
+# /api/health answers 200 so Railway keeps the service up instead of restarting it,
+# every other path gets the notice page with a 503.
+{
+	admin localhost:2019
+	auto_https off
+}
+
+:{$PORT} {
+	handle /api/health {
+		header Content-Type application/json
+		respond `{"status":"notice"}` 200
+	}
+	handle {
+		root * /tmp/tela-notice
+		rewrite * /index.html
+		header Content-Type "text/html; charset=utf-8"
+		header Cache-Control no-store
+		file_server {
+			status 503
+		}
+	}
+}

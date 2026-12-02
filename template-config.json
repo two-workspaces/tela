@@ -1,0 +1,128 @@
+{
+ "services": {
+  "7adcd7c9-04e5-4ae5-85f2-aac7c6b46073": {
+   "icon": "https://raw.githubusercontent.com/two-workspaces/tela/main/icon.svg",
+   "name": "Tela",
+   "deploy": {
+    "startCommand": null,
+    "healthcheckPath": "/api/health",
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10
+   },
+   "source": {
+    "repo": "https://github.com/two-workspaces/tela",
+    "rootDirectory": null
+   },
+   "variables": {
+    "PORT": {
+     "defaultValue": "8080",
+     "description": "Port of the web app; the Railway domain points here. Leave it at 8080.",
+     "isOptional": false
+    },
+    "TELA_ADMIN_USERNAME": {
+     "defaultValue": "admin",
+     "description": "Username of the first admin, created on the first boot. Sign in with it.",
+     "isOptional": false
+    },
+    "TELA_ADMIN_PASSWORD": {
+     "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+     "description": "Generated password for the first admin; copy it from here to sign in. Only used on the first boot.",
+     "isOptional": false
+    },
+    "TELA_ADMIN_EMAIL": {
+     "defaultValue": "",
+     "description": "Optional email for the first admin (pre-confirmed), so it can also sign in by email.",
+     "isOptional": true
+    },
+    "TELA_PUBLIC_BASE_URL": {
+     "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+     "description": "Address people open Tela at, used in links, share URLs and the MCP endpoint. Set it to your custom domain when you add one.",
+     "isOptional": false
+    },
+    "TELA_SHARE_SECRET": {
+     "defaultValue": "${{secret(64, \"0123456789abcdef\")}}",
+     "description": "Generated key for password-protected share links. Keep it: changing it signs those out.",
+     "isOptional": false
+    },
+    "TELA_API_KEY_SECRET": {
+     "defaultValue": "${{secret(64, \"0123456789abcdef\")}}",
+     "description": "Generated key for personal access tokens (API and MCP). Keep it: changing it invalidates every token.",
+     "isOptional": false
+    },
+    "TELA_REGISTRATION_OPEN": {
+     "defaultValue": "false",
+     "description": "Lets anyone who opens Tela create an account. Off; used on the first boot only, after that the admin's switch in Settings > Instance wins.",
+     "isOptional": true
+    },
+    "TELA_DATABASE_URL": {
+     "defaultValue": "postgres://${{Postgres.POSTGRES_USER}}:${{Postgres.POSTGRES_PASSWORD}}@${{Postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/${{Postgres.POSTGRES_DB}}?sslmode=disable",
+     "description": "Postgres over the private network. Leave as is.",
+     "isOptional": false
+    },
+    "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+     "defaultValue": "600",
+     "description": "The first boot creates the database tables; give it time.",
+     "isOptional": false
+    }
+   },
+   "networking": {
+    "serviceDomains": {
+     "<hasDomain>:8080": {
+      "port": 8080
+     }
+    },
+    "tcpProxies": {}
+   },
+   "volumeMounts": {}
+  },
+  "30e6b35d-32cf-441f-93f2-e0b0574e5665": {
+   "icon": "https://devicons.railway.app/i/postgresql.svg",
+   "name": "Postgres",
+   "deploy": {
+    "startCommand": null,
+    "healthcheckPath": null,
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10
+   },
+   "source": {
+    "image": "pgvector/pgvector:0.8.7-pg17"
+   },
+   "variables": {
+    "POSTGRES_DB": {
+     "defaultValue": "tela",
+     "description": "Database name",
+     "isOptional": false
+    },
+    "POSTGRES_USER": {
+     "defaultValue": "tela",
+     "description": "Database user",
+     "isOptional": false
+    },
+    "POSTGRES_PASSWORD": {
+     "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+     "description": "Generated database password",
+     "isOptional": false
+    },
+    "PGDATA": {
+     "defaultValue": "/var/lib/postgresql/data/pgdata",
+     "description": "Data subdirectory, which keeps Postgres happy on Railway volumes",
+     "isOptional": false
+    },
+    "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+     "defaultValue": "60",
+     "description": "Time for Postgres to shut down cleanly on redeploy",
+     "isOptional": false
+    }
+   },
+   "networking": {
+    "serviceDomains": {},
+    "tcpProxies": {}
+   },
+   "volumeMounts": {
+    "76ec0848-f6f0-4107-9f71-5e46a13c91be": {
+     "mountPath": "/var/lib/postgresql/data"
+    }
+   }
+  }
+ }
+}

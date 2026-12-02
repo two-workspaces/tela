@@ -1,0 +1,16 @@
+# Caddy edge for Tela on Railway: upstream's routing (sites.caddy, from the tela-proxy
+# image) behind Railway's edge, with the backend and web app on localhost.
+{
+	admin localhost:2019
+	auto_https off
+	servers {
+		# Railway's edge connects from 100.64.0.0/10 and appends the visitor's address
+		# to X-Forwarded-For; trusting it (strictly, right to left) makes {client_ip}
+		# the visitor, which sites.caddy now hands the backend for its rate limits.
+		trusted_proxies static 100.64.0.0/10 private_ranges
+		client_ip_headers X-Forwarded-For
+		trusted_proxies_strict
+	}
+}
+
+import sites.caddy
