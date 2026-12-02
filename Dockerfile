@@ -17,8 +17,10 @@ COPY --from=backend /tela /usr/local/bin/tela
 COPY --from=proxy /usr/bin/caddy /usr/bin/caddy
 COPY --from=proxy /etc/caddy/sites.caddy /etc/caddy/sites.caddy
 
-# Upstream's routing (sites.caddy) is used as is, with three changes, each checked so
+# Upstream's routing (sites.caddy) is used as is, with these changes, each checked so
 # an upstream change fails the build instead of shipping silently:
+#  0. The org custom-domain block (a catch-all https:// site with on-demand Let's Encrypt
+#     certificates) is dropped: Railway terminates TLS, so it could never work here.
 #  1. Railway's edge (100.64.0.0/10) is the hop in front of Caddy, so the backend's
 #     "rightmost X-Forwarded-For" would be the edge for everyone and one person's failed
 #     logins would rate-limit the whole team. Send the client IP Caddy resolved instead.
@@ -26,6 +28,7 @@ COPY --from=proxy /etc/caddy/sites.caddy /etc/caddy/sites.caddy
 #  3. nginx (the web app) listens on localhost only, with 2 workers instead of one per
 #     host CPU (Railway hosts show dozens of CPUs, each worker costs memory).
 RUN set -e; f=/etc/caddy/sites.caddy; \
+    grep -q '^https:// {$' $f; awk '/^https:\/\/ \{$/{exit} {print}' $f > $f.new; mv $f.new $f; if grep -q '^[[:space:]]*on_demand' $f; then exit 1; fi; \
     n=$(grep -c 'reverse_proxy {\$TELA_UPSTREAM_BACKEND:backend:8080}$' $f); [ "$n" -gt 10 ]; \
     sed -i 's#reverse_proxy {\$TELA_UPSTREAM_BACKEND:backend:8080}$#reverse_proxy {$TELA_UPSTREAM_BACKEND:backend:8080} {\n        header_up X-Forwarded-For {client_ip}\n    }#' $f; \
     [ "$(grep -c 'header_up X-Forwarded-For {client_ip}' $f)" -eq "$n" ]; \

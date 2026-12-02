@@ -3,5 +3,6 @@
   "short_name": "Tela",
   "description": "Markdown team wiki with live editing and a built-in MCP server for agents",
   "category": "Other",
-  "image": "https://raw.githubusercontent.com/two-workspaces/tela/main/icon.svg"
+  "image": "https://raw.githubusercontent.com/two-workspaces/tela/main/icon.svg",
+  "id": "8550b80e-94e7-4f3e-873e-564a08aa2184"
 }
