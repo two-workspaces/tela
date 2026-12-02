@@ -14,6 +14,12 @@ FROM ghcr.io/zcag/tela-frontend:0.12.2
 RUN apk add --no-cache git postgresql17-client
 
 COPY --from=backend /tela /usr/local/bin/tela
+# The backend sits behind Caddy on 127.0.0.1, and the MCP Go SDK refuses any request that
+# reaches a loopback listener with a non-local Host header (its DNS-rebinding guard for
+# desktop MCP servers), so /api/mcp would answer 403 to every client. The entrypoint sets
+# MCPGODEBUG=disablelocalhostprotection=1; the SDK drops that switch in 1.8.0, so fail
+# the build if the binary no longer knows it.
+RUN grep -q disablelocalhostprotection /usr/local/bin/tela
 COPY --from=proxy /usr/bin/caddy /usr/bin/caddy
 COPY --from=proxy /etc/caddy/sites.caddy /etc/caddy/sites.caddy
 

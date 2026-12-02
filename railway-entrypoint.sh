@@ -63,6 +63,9 @@ esac
 # that the admin's toggle in Settings > Instance wins.
 export TELA_REGISTRATION_OPEN="${TELA_REGISTRATION_OPEN:-false}"
 export TELA_ADDR=127.0.0.1:8090
+# See the Dockerfile: MCP clients reach the backend through Caddy on loopback, so turn
+# off the SDK's guard for local desktop servers (the endpoint still requires a token).
+export MCPGODEBUG="${MCPGODEBUG:-disablelocalhostprotection=1}"
 export TELA_BACKEND=127.0.0.1:8090 TELA_RESOLVER=127.0.0.1
 export TELA_UPSTREAM_BACKEND=127.0.0.1:8090 TELA_UPSTREAM_FRONTEND=127.0.0.1:8081
 export TELA_SITE_ADDRESS=":$PORT"
