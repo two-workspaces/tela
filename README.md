@@ -47,7 +47,7 @@ Deploy and wait for the green check (the first boot creates the database tables)
 - **First admin:** created on the first boot from `TELA_ADMIN_USERNAME` and `TELA_ADMIN_PASSWORD`. Without a password Tela would open a setup page that whoever finds the address first could claim, so the template refuses to start that way. Changing the password variable later does nothing; change it in Tela.
 - **Rate limits per visitor:** Tela limits sign-in attempts per IP address. Behind Railway's edge every request would come from the edge, so one person's failed sign-ins could lock out everyone; the template hands Tela the visitor's real address instead.
 - **Never crash-looping on a variable:** with no or a short admin password, short secrets, a bad admin email, a missing public URL or a database that refuses the connection, Tela serves a page saying what to fix instead of restarting over and over. The deploy logs say the same.
-- **Memory:** see the measurements in the template source; the app and Postgres each fit a 0.5 GB service.
+- **Memory:** measured on Railway on 2026-12-02, the app uses about 140 MB after sign-ins, 20 new pages and a search (under 0.3 GB at its peak) and Postgres about 45 MB, so both run under a 0.5 GB limit.
 
 ## Why Deploy Tela on Railway?
 
